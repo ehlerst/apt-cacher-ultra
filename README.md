@@ -116,6 +116,8 @@ cp packaging/config/config.toml.default config.toml
 See [Docker and Compose](docker/README.md) for HTTP-only, server HTTPS/ACME, and
 HTTPS MITM examples, persistent storage, and multi-platform GHCR builds.
 
+For TrueNAS SCALE Custom App deployment instructions, see [TrueNAS SCALE Deployment](docs/truenas.md).
+
 ## Configuration
 
 Edit `/etc/apt-cacher-ultra/config.toml` (or the file passed to `-config`),
