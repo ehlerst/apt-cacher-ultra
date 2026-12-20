@@ -35,6 +35,7 @@ import (
 	"github.com/linsomniac/apt-cacher-ultra/internal/integrity"
 	"github.com/linsomniac/apt-cacher-ultra/internal/metrics"
 	"github.com/linsomniac/apt-cacher-ultra/internal/observability"
+	"github.com/linsomniac/apt-cacher-ultra/internal/otelmetrics"
 	"github.com/linsomniac/apt-cacher-ultra/internal/proxy"
 	"github.com/linsomniac/apt-cacher-ultra/internal/proxy/tlsmitm"
 	"github.com/linsomniac/apt-cacher-ultra/internal/upstreamauth"
@@ -790,6 +791,18 @@ func serveListeners(
 				"htpasswd_file", cfg.Admin.HtpasswdFile,
 				"user_count", adminSrv.UserCount())
 		}
+	}
+
+	if cfg.Otel.Enabled {
+		otelExp, err := otelmetrics.Start(ctx, cfg.Otel, metrics.Default, Version, cfg.Cache.AdvertiseHost, nil, logger)
+		if err != nil {
+			return fmt.Errorf("start otel metrics: %w", err)
+		}
+		defer func() {
+			cleanupCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = otelExp.Shutdown(cleanupCtx)
+		}()
 	}
 
 	logger.Info("startup_preparation_complete")

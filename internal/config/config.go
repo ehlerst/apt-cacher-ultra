@@ -66,6 +66,7 @@ type Config struct {
 	Admin          AdminConfig        `toml:"admin"`
 	Serve          ServeConfig        `toml:"serve"`
 	Log            LogConfig          `toml:"log"`
+	Otel           OtelConfig         `toml:"otel"`
 	TlsMitm        TlsMitmConfig      `toml:"tls_mitm"`
 	Remap          []RemapRule        `toml:"remap"`
 	Mirror         []MirrorRule       `toml:"mirror"`
@@ -685,6 +686,15 @@ type LogConfig struct {
 	Format string `toml:"format"`
 }
 
+// OtelConfig configures optional OpenTelemetry OTLP/gRPC metric pushing.
+type OtelConfig struct {
+	Enabled     bool     `toml:"enabled"`
+	Endpoint    string   `toml:"endpoint"`
+	Insecure    bool     `toml:"insecure"`
+	Interval    Duration `toml:"interval"`
+	ServiceName string   `toml:"service_name"`
+}
+
 // TlsMitmConfig holds the SPEC6 §5.1 [tls_mitm] block. Default ON
 // (drop-in/just-works posture; operators harden via config). When
 // enabled, the CONNECT method is upgraded from "405 Method Not
@@ -1038,6 +1048,12 @@ func defaultConfig() *Config {
 			// false"). Operators opt out with explicit
 			// `enabled = false`, which fires gc_disabled Warn.
 			Enabled: true,
+		},
+		Otel: OtelConfig{
+			Enabled:     false,
+			Insecure:    true,
+			Interval:    Duration{60 * time.Second},
+			ServiceName: "apt-cacher-ultra",
 		},
 		Admin: AdminConfig{
 			// SPEC5 §5.1: admin.enabled defaults true. Same
@@ -1539,6 +1555,14 @@ func (c *Config) Validate() error {
 		}
 	}
 
+	if c.Otel.Enabled {
+		if strings.TrimSpace(c.Otel.Endpoint) == "" {
+			errs = append(errs, errors.New("otel.endpoint is required when otel.enabled is true"))
+		}
+		if c.Otel.Interval.Duration <= 0 {
+			errs = append(errs, errors.New("otel.interval must be > 0 when otel.enabled is true"))
+		}
+	}
 	return errors.Join(errs...)
 }
 

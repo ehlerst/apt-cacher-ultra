@@ -112,3 +112,20 @@ Then test from a client:
 ```bash
 sudo apt-get update
 ```
+
+---
+
+## 6. Optional: Push Metrics via OpenTelemetry (OTLP/gRPC)
+
+Instead of (or in addition to) exposing `/metrics` on port `6789`, `apt-cacher-ultra` can push all `acu_*` and process metrics directly to an OpenTelemetry Collector over OTLP/gRPC. Add an `[otel]` block to `config.toml`:
+
+```toml
+[otel]
+enabled = true
+endpoint = "<otlp-collector-host>:4317"
+insecure = true
+interval = "60s"
+service_name = "apt-cacher-ultra"
+```
+
+When `[otel]` is enabled, you do not need to publish port `6789` in Compose unless you also want to access the Admin UI.

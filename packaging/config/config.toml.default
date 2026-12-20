@@ -343,3 +343,15 @@ listen = "127.0.0.1:8080"
 accept_terms = false
 # Account/certificate/retry state lives in <cache.dir>/acme; preserve it.
 # Renewal follows certificate lifetime; failed attempts back off across restarts.
+
+[otel]
+# Optional OpenTelemetry OTLP/gRPC metrics push (alternative/complement to /metrics).
+enabled = false
+# OTLP gRPC collector address (e.g. "otlp.example.internal:4317").
+endpoint = ""
+# Use plaintext gRPC instead of TLS.
+insecure = true
+# Periodic metric export interval.
+interval = "60s"
+# OpenTelemetry service.name resource attribute.
+service_name = "apt-cacher-ultra"
